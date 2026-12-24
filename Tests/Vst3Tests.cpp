@@ -1,8 +1,11 @@
 #include <juce_audio_processors_headless/juce_audio_processors_headless.h>
 
+#include "ParameterRestore.h"
+
 #include <iostream>
 #include <random>
 #include <stdexcept>
+#include <string>
 
 namespace
 {
@@ -95,6 +98,23 @@ void runKeyboardSequence (juce::AudioPluginInstance& plugin, double rate, int bl
     }
     plugin.releaseResources();
 }
+
+void verifyParameters (juce::AudioPluginInstance& plugin)
+{
+    parameter_restore::verifyStateRoundTrip (plugin, "hosted parameters");
+
+    // A hosted state holds the plug-in's own bytes under IComponent.
+    const std::string folder = MACRO_OSC_II_TEST_DATA_DIR;
+    const auto preset = juce::XmlDocument::parse (juce::File (folder + "/released-preset.xml"));
+    require (preset != nullptr, "released preset is not XML");
+    juce::MemoryBlock component, state;
+    juce::AudioProcessor::copyXmlToBinary (*preset, component);
+    juce::XmlElement wrapper ("VST3PluginState");
+    wrapper.createNewChildElement ("IComponent")->addTextElement (component.toBase64Encoding());
+    juce::AudioProcessor::copyXmlToBinary (wrapper, state);
+    parameter_restore::restore (plugin, state);
+    parameter_restore::requireReleasedParameters (plugin, folder + "/released-preset.txt", "hosted released preset");
+}
 }
 
 int main (int argc, char** argv)
@@ -116,6 +136,8 @@ int main (int argc, char** argv)
                 runKeyboardSequence (*plugin, rate, block);
                 std::cout << "PASS: hosted VST3 keyboard at " << rate << " Hz / " << block << " frames\n";
             }
+        verifyParameters (*plugin);
+        std::cout << "PASS: hosted VST3 parameters read back after a restore, and a released preset loads as before\n";
     }
     catch (const std::exception& error)
     {

@@ -18,6 +18,10 @@ endif()
 
 add_subdirectory("${JUCE_DIR}" JUCE)
 
+# Copying the plug-in into ~/Library/Audio/Plug-Ins/VST3 is the default. Test builds that
+# must not replace the installed copy turn it off.
+option(MACRO_OSC_II_COPY_PLUGIN "Copy the built plug-in into the user's VST3 folder after each build" ON)
+
 juce_add_binary_data(MacroOscIIAssets
     SOURCES
         Source/Assets/DSEG14Modern-Regular.ttf
@@ -115,7 +119,7 @@ juce_add_plugin(MacroOscII
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
-    COPY_PLUGIN_AFTER_BUILD TRUE)
+    COPY_PLUGIN_AFTER_BUILD ${MACRO_OSC_II_COPY_PLUGIN})
 
 target_sources(MacroOscII
     PRIVATE
@@ -175,6 +179,7 @@ if (BUILD_TESTING)
     add_executable(MacroOscIIDspTests Tests/DspTests.cpp Tests/PolyphonyTests.cpp)
     target_include_directories(MacroOscIIDspTests PRIVATE Source)
     target_include_directories(MacroOscIIDspTests SYSTEM PRIVATE Source/ThirdParty/Mutable "${JUCE_DIR}/modules")
+    target_compile_definitions(MacroOscIIDspTests PRIVATE MACRO_OSC_II_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Tests/Fixtures")
     target_link_libraries(MacroOscIIDspTests PRIVATE MacroOscII)
     add_test(NAME macro_osc_ii_dsp COMMAND MacroOscIIDspTests)
 
@@ -182,7 +187,8 @@ if (BUILD_TESTING)
     # conversion, parameter delivery, and the plugin's public process callback.
     add_executable(MacroOscIIVst3Tests Tests/Vst3Tests.cpp)
     target_compile_definitions(MacroOscIIVst3Tests PRIVATE
-        JUCE_PLUGINHOST_VST3=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+        JUCE_PLUGINHOST_VST3=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        MACRO_OSC_II_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/Tests/Fixtures")
     target_link_libraries(MacroOscIIVst3Tests PRIVATE juce::juce_audio_processors_headless)
     add_dependencies(MacroOscIIVst3Tests MacroOscII_VST3)
     add_test(NAME macro_osc_ii_vst3 COMMAND MacroOscIIVst3Tests

@@ -1,6 +1,7 @@
 #include "DSP/PlaitsVoice.h"
 #include "PluginEditor.h"
 #include "EditorParameters.h"
+#include "ParameterRestore.h"
 #include "stmlib/utils/random.h"
 
 #include <iostream>
@@ -376,6 +377,32 @@ void verifyPresets()
     file.deleteFile();
 }
 
+void verifyParameterRoundTrip()
+{
+    MacroOscIIAudioProcessor processor;
+    parameter_restore::verifyStateRoundTrip (processor, "parameters");
+
+    // What the host read before the save is also what a new instance reads.
+    parameter_restore::setInBetweenValues (processor, 101);
+    const auto beforeSave = parameter_restore::hostReadings (processor);
+    MacroOscIIAudioProcessor fresh;
+    parameter_restore::restore (fresh, parameter_restore::save (processor));
+    parameter_restore::requireReadings (fresh, beforeSave, "a new instance did not read what was saved");
+}
+
+void verifyReleasedPreset()
+{
+    const std::string folder = MACRO_OSC_II_TEST_DATA_DIR;
+    MacroOscIIAudioProcessor processor;
+    require (processor.loadPreset (juce::File (folder + "/released-preset.xml")), "released preset did not load");
+    parameter_restore::requireReleasedParameters (processor, folder + "/released-preset.txt", "released preset");
+    const auto shapes = parameter_restore::readExpected (folder + "/released-preset.txt", "mseg");
+    require (shapes.size() == static_cast<size_t> (kMsegSlotCount), "released preset is missing a modulation shape");
+    for (int slot = 0; slot < kMsegSlotCount; ++slot)
+        require (MsegShape::serialise (processor.getMsegPoints (slot)).toStdString() == shapes[static_cast<size_t> (slot)].second,
+                 "released preset loads a different modulation shape");
+}
+
 void verifyEditorSize()
 {
     MacroOscIIAudioProcessor processor;
@@ -536,6 +563,9 @@ int main (int argc, char** argv)
         verifyKnobGestures();
         verifyOutputSafety();
         verifyPresets();
+        verifyParameterRoundTrip();
+        verifyReleasedPreset();
+        std::cout << "PASS: every parameter reads back after a restore, and a released preset loads as before\n";
         verifyEditorSize();
         verifyStrikeModels();
         verifyGate();
