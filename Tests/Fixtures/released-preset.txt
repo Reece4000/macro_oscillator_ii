@@ -1,0 +1,46 @@
+param	Model	0.130434781
+param	Harmonics	0.414000005
+param	Timbre	0.698000014
+param	Morph	0.201000005
+param	Aux Mix	0.485000014
+param	Level	0.768666685
+param	Pitch	0.277777791
+param	Detune	0.556000054
+param	Portamento	0.839926362
+param	Attack	0.342952728
+param	Decay	0.6270082
+param	Sustain	0.129999995
+param	Release	0.414026916
+param	Voice Mode	0.5
+param	Voices	0.142857149
+param	Distortion Type	0.473684222
+param	Distortion Amount	0.768999994
+param	Distortion Mix	0.272000015
+param	Distortion Output	0.555999994
+param	Filter Type	1
+param	Filter Frequency	0.342999995
+param	Filter Q	0.627000034
+param	MSEG 1 Destination	0.142857149
+param	MSEG 1 Amount	0.414000005
+param	MSEG 1 Offset	0.698000014
+param	MSEG 1 Rate	0.201047853
+param	MSEG 1 Random	0.485000014
+param	MSEG 1 Loop	1
+param	MSEG 1 Sync	0
+param	MSEG 2 Destination	0.571428597
+param	MSEG 2 Amount	0.839999974
+param	MSEG 2 Offset	0.342999995
+param	MSEG 2 Rate	0.627017319
+param	MSEG 2 Random	0.129999995
+param	MSEG 2 Loop	0
+param	MSEG 2 Sync	1
+param	MSEG 3 Destination	0.214285716
+param	MSEG 3 Amount	0.485000014
+param	MSEG 3 Offset	0.768999994
+param	MSEG 3 Rate	0.272102535
+param	MSEG 3 Random	0.555999994
+param	MSEG 3 Loop	1
+param	MSEG 3 Sync	0
+mseg	msegPoints1	0.000000,0.500000;0.250000,1.000000;0.650000,0.100000;1.000000,0.500000
+mseg	msegPoints2	0.000000,0.100000;0.400000,0.900000;1.000000,0.300000
+mseg	msegPoints3	0.000000,0.500000;0.250000,0.000000;0.600000,1.000000;1.000000,0.500000
