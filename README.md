@@ -29,8 +29,8 @@ Macro OSC II is the sibling of [Macro OSC](https://github.com/Reece4000/macro_os
 
 Builds for macOS on Apple Silicon are on the [releases page](https://github.com/Reece4000/macro_oscillator_ii/releases/latest).
 
-- **VST3:** unzip `MacroOSCII-macOS-arm64-v0.1.0-vst3.zip` and copy `Macro OSC II.vst3` to `~/Library/Audio/Plug-Ins/VST3/`.
-- **Standalone:** unzip `MacroOSCII-macOS-arm64-v0.1.0-standalone.zip` and open `Macro OSC II.app`. Audio and MIDI devices are set from the ☰ menu.
+- **VST3:** unzip `MacroOSCII-macOS-arm64-v0.1.1-vst3.zip` and copy `Macro OSC II.vst3` to `~/Library/Audio/Plug-Ins/VST3/`.
+- **Standalone:** unzip `MacroOSCII-macOS-arm64-v0.1.1-standalone.zip` and open `Macro OSC II.app`. Audio and MIDI devices are set from the ☰ menu.
 
 The builds are ad-hoc signed, so macOS may block them on first launch. Allow them under **System Settings → Privacy & Security**, or clear the quarantine flag:
 
