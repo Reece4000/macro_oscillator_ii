@@ -63,7 +63,8 @@ void WavetableEngine::Init(BufferAllocator* allocator) {
 
   diff_out_.Init();
 
-  wave_map_ = allocator->Allocate<const int16_t*>(kNumWavesPerBank);
+  wave_map_ = allocator->Allocate<const int16_t*>(
+      kNumBanks * kNumWavesPerBank);
 }
 
 void WavetableEngine::Reset() {
@@ -174,10 +175,12 @@ void WavetableEngine::Render(
     MAKE_INTEGRAL_FRACTIONAL(p);
 
     {
+      // Macro OSC II: in the last bank a position can round up to exactly 7.0.
+      // The next wave then has no weight, but it must not be read past the map.
       int x0 = x_integral;
-      int x1 = x_integral + 1;
+      int x1 = min(x_integral + 1, 7);
       int y0 = y_integral;
-      int y1 = y_integral + 1;
+      int y1 = min(y_integral + 1, 7);
       int z0 = z_integral;
       int z1 = z_integral + 1;
 
@@ -185,7 +188,7 @@ void WavetableEngine::Render(
         z0 = 7 - z0;
       }
       if (z1 >= 4) {
-        z1 = 7 - z1;
+        z1 = max(7 - z1, 0);
       }
 
       float x0y0z0 = ReadWave(x0, y0, z0, p_integral, p_fractional);

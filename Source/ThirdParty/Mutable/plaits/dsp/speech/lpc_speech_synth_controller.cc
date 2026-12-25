@@ -276,6 +276,13 @@ void LPCSpeechSynthController::Render(
     remaining_frame_samples_ = 0;
   }
 
+  // Macro OSC II: a word still playing when the bank changes to the phonemes has
+  // a position far past their few frames.
+  if (bank == -1 && playback_frame_ >=
+          kLPCSpeechSynthNumVowels + kLPCSpeechSynthNumConsonants) {
+    playback_frame_ = -1;
+  }
+
   if (playback_frame_ == -1 && remaining_frame_samples_ == 0) {
     synth_.PlayFrame(
         frames,

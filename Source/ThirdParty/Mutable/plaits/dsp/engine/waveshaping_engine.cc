@@ -109,7 +109,10 @@ void WaveshapingEngine::Render(
     const int16_t* shape_1 = lookup_table_i16_table[shape_integral];
     const int16_t* shape_2 = lookup_table_i16_table[shape_integral + 1];
 
+    // Macro OSC II: at low pitches a jump in MORPH makes the oscillator spike
+    // far outside -1..1. Keep both indices within what they can address.
     float ws_index = 127.0f * out[i] + 128.0f;
+    CONSTRAIN(ws_index, -2.0e9f, 2.0e9f);
     MAKE_INTEGRAL_FRACTIONAL(ws_index)
     ws_index_integral &= 255;
 
@@ -123,6 +126,7 @@ void WaveshapingEngine::Render(
 
     float mix = x + (y - x) * shape_fractional;
     float index = mix * wf_gain_modulation.Next() + 0.5f;
+    CONSTRAIN(index, 0.0f, 1.0f);
     float fold = InterpolateHermite(
         lut_fold + 1, index, 512.0f);
     float fold_2 = -InterpolateHermite(
