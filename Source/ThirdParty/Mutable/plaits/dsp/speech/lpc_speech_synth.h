@@ -75,9 +75,10 @@ class LPCSpeechSynth {
     if (!interpolate) {
       frame_fractional = 0.0f;
     }
+    // Macro OSC II: without interpolation there may be no next frame to read.
     PlayFrame(
         frames[frame_integral],
-        frames[frame_integral + 1],
+        frames[interpolate ? frame_integral + 1 : frame_integral],
         frame_fractional);
   }
 

@@ -147,7 +147,10 @@ inline void LFODelay(int delay, float increments[2]) {
 inline float NormalizeVelocity(float velocity) {
   // float cube_root = stmlib::Sqrt(
   //     0.7f * stmlib::Sqrt(velocity) + 0.3f * velocity);
-  const float cube_root = stmlib::Interpolate(lut_cube_root, velocity, 16);
+  // Macro OSC II: full velocity is the last entry, with none after it to read.
+  const float cube_root = velocity >= 1.0f
+      ? lut_cube_root[16]
+      : stmlib::Interpolate(lut_cube_root, velocity, 16);
   return 16.0f * (cube_root - 0.918f);
 }
 

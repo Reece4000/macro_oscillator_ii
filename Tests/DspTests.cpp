@@ -5,6 +5,7 @@
 #include "stmlib/utils/random.h"
 
 #include <iostream>
+#include <random>
 #include <stdexcept>
 #include <vector>
 
@@ -468,6 +469,47 @@ void verifyGate()
              "six-operator patch ignored the released gate");
 }
 
+// Wavetable, waveshaping and speech used to read outside their tables when their controls
+// jumped during a note: morph or timbre at the top of the last wavetable bank, morph at a low
+// pitch, or harmonics leaving a word half spoken. The first two could crash the host.
+void verifyJumpingControls()
+{
+    std::mt19937 random (1);
+    const auto next = [&random] { return static_cast<float> (random() >> 8) / 16777216.0f; };
+    const auto extreme = [&next]
+    {
+        const float choice = next();
+        return choice < 0.2f ? 0.0f : choice < 0.4f ? 1.0f : next();
+    };
+    for (int model : { 2, 3, 9 })
+    {
+        MacroOscIIAudioProcessor processor;
+        setParameter (processor, ParamIDs::model, static_cast<float> (model));
+        setParameter (processor, ParamIDs::voices, 1.0f);
+        processor.prepareToPlay (48000.0, 600);
+        juce::AudioBuffer<float> buffer (2, 600);
+        for (int note = 0; note < 400; ++note)
+        {
+            const bool low = next() < 0.3f;
+            setParameter (processor, ParamIDs::coarse, low ? -36.0f : 0.0f);
+            juce::MidiBuffer midi;
+            midi.addEvent (juce::MidiMessage::noteOn (1, static_cast<int> (next() * (low ? 24.0f : 127.0f)), 1.0f), 0);
+            for (int block = 0; block < 12; ++block)
+            {
+                setParameter (processor, ParamIDs::harmonics, extreme());
+                setParameter (processor, ParamIDs::timbre, extreme());
+                setParameter (processor, ParamIDs::morph, extreme());
+                processor.processBlock (buffer, midi);
+                midi.clear();
+                for (int channel = 0; channel < buffer.getNumChannels(); ++channel)
+                    for (int i = 0; i < buffer.getNumSamples(); ++i)
+                        require (std::abs (buffer.getSample (channel, i)) <= 1.0f,
+                                 "output out of range while controls jump: " + std::string (kPlaitsModels[static_cast<size_t> (model)].name));
+            }
+        }
+    }
+}
+
 void captureEditor (const juce::File& file, bool useDefaults = false, int width = 0, int model = -1)
 {
     MacroOscIIAudioProcessor processor;
@@ -569,6 +611,8 @@ int main (int argc, char** argv)
         verifyEditorSize();
         verifyStrikeModels();
         verifyGate();
+        verifyJumpingControls();
+        std::cout << "PASS: wavetable, waveshaping and speech survive controls that jump during a note\n";
         require (runPolyphonyTests(), "keyboard polyphony regression");
         std::cout << "PASS: 19 distortion modes, filter, effects modulation, automation, presets and gate\n";
     }
